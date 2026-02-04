@@ -226,6 +226,115 @@
                 transform: rotate(10deg);
             }
         }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 40px 30px;
+                max-width: 95%;
+                width: 100%;
+            }
+
+            h1 {
+                font-size: 2em;
+                margin-bottom: 20px;
+            }
+
+            .question {
+                font-size: 1.3em;
+                margin-bottom: 30px;
+            }
+
+            .buttons {
+                height: 200px;
+                margin-top: 10px;
+            }
+
+            button {
+                padding: 15px 35px;
+                font-size: 1.2em;
+                width: 140px;
+            }
+
+            #yesBtn {
+                left: 10px;
+            }
+
+            #noBtn {
+                right: 10px;
+            }
+
+            .emoji {
+                font-size: 3em;
+            }
+
+            .success-screen h2 {
+                font-size: 2.5em;
+                margin-bottom: 20px;
+            }
+
+            .success-screen p {
+                font-size: 1.1em;
+                line-height: 1.6;
+                margin-bottom: 20px;
+            }
+
+            .gif-container {
+                margin-top: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+                margin-bottom: 15px;
+            }
+
+            .question {
+                font-size: 1.1em;
+                margin-bottom: 25px;
+            }
+
+            .buttons {
+                height: 180px;
+            }
+
+            button {
+                padding: 12px 25px;
+                font-size: 1em;
+                width: 110px;
+            }
+
+            #yesBtn {
+                left: 5px;
+            }
+
+            #noBtn {
+                right: 5px;
+            }
+
+            .emoji {
+                font-size: 2.5em;
+            }
+
+            .success-screen h2 {
+                font-size: 2em;
+                margin-bottom: 15px;
+            }
+
+            .success-screen p {
+                font-size: 1em;
+                line-height: 1.5;
+            }
+        }
     </style>
 </head>
 <body>
@@ -292,8 +401,8 @@
             const currentX = btnRect.left - containerRect.left;
             const currentY = btnRect.top - containerRect.top;
             
-            // Fixed button dimensions
-            const btnWidth = 180;
+            // Fixed button dimensions - responsive
+            const btnWidth = window.innerWidth <= 480 ? 110 : (window.innerWidth <= 768 ? 140 : 180);
             const btnHeight = btn.offsetHeight;
             
             // Move to a nearby position (within 150-250px range)
@@ -304,7 +413,7 @@
             let newY = currentY + Math.sin(angle) * distance;
             
             // Keep within container bounds
-            const maxX = containerRect.width - btnWidth - 40;
+            const maxX = containerRect.width - btnWidth - 20;
             const maxY = containerRect.height - btnHeight;
             
             newX = Math.max(0, Math.min(newX, maxX));
@@ -315,7 +424,7 @@
             btn.style.transform = 'none';
         }
 
-        // Detect when cursor gets close to the No button
+        // Detect when cursor gets close to the No button (for desktop)
         document.addEventListener('mousemove', (e) => {
             const btnRect = noBtn.getBoundingClientRect();
             const mouseX = e.clientX;
@@ -333,6 +442,30 @@
             // If cursor gets within 100px of the button, move it away
             if (distance < 100) {
                 moveNoButton();
+            }
+        });
+
+        // Handle touch events for mobile
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                const touch = e.touches[0];
+                const btnRect = noBtn.getBoundingClientRect();
+                const touchX = touch.clientX;
+                const touchY = touch.clientY;
+                
+                // Calculate distance from touch to button center
+                const btnCenterX = btnRect.left + btnRect.width / 2;
+                const btnCenterY = btnRect.top + btnRect.height / 2;
+                
+                const distance = Math.sqrt(
+                    Math.pow(touchX - btnCenterX, 2) + 
+                    Math.pow(touchY - btnCenterY, 2)
+                );
+                
+                // If touch gets within 80px of the button, move it away
+                if (distance < 80) {
+                    moveNoButton();
+                }
             }
         });
 
@@ -365,6 +498,7 @@
         noBtn.addEventListener('touchend', (e) => {
             e.preventDefault();
             e.stopPropagation();
+            moveNoButton();
             return false;
         });
 
